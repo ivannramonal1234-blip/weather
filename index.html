@@ -10,216 +10,178 @@
 <style>
 body {
     font-family: 'Poppins', sans-serif;
-
-    /* Simple soft mountains */
-    background: 
-      linear-gradient(rgba(0,0,20,0.4), rgba(0,0,20,0.6)),
-      url("https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1600&q=80")
-      no-repeat center center / cover;
-
-    color: #ffffff;
+    background: url("/mnt/data/Meteorology Images _ Free Photos, PNG Stickers, Wallpapers & Backgrounds - rawpixel.jpeg")
+                no-repeat center center / cover;
     min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 2rem;
+}
+
+.weather-wrapper {
+    max-width: 430px;
+    width: 100%;
 }
 
 .card {
-    background: rgba(255, 255, 255, 0.15);
+    background: #ffffff;
     border-radius: 25px;
-    padding: 1.5rem;
-    backdrop-filter: blur(12px);
-    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
-    transition: 0.3s ease;
+    padding: 2rem;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
 }
 
-.card:hover {
-    transform: translateY(-4px);
+.icon {
+    width: 110px;
+    height: 110px;
 }
 
-.search-button {
-    background: linear-gradient(135deg, #6c5ce7, #40a9ff);
-    letter-spacing: 0.05em;
+.temperature {
+    font-size: 4rem;
     font-weight: 600;
-    transition: .3s ease;
 }
 
-.search-button:hover {
-    transform: scale(1.05);
-    filter: brightness(1.1);
-}
-
-input {
-    background: rgba(255,255,255,0.2);
-    border-radius: 14px;
+.feels-like {
+    color: #888;
+    margin-top: -10px;
     font-size: 1rem;
 }
 
-.weather-icon {
-    width: 90px;
-    height: 90px;
-    animation: float 3s ease-in-out infinite;
+.greeting {
+    margin-top: 1.5rem;
+    font-weight: 500;
+    color: #555;
 }
 
-@keyframes float {
-    0%,100% {transform: translateY(0);}
-    50% {transform: translateY(-10px);}
-}
-
-h1 {
-    background: linear-gradient(90deg, #ffffff, #dfe9ff);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-}
-
-.stat-card {
-    background: rgba(255,255,255,0.15);
-    padding: 1rem;
-    border-radius: 18px;
+.day {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-top: -5px;
 }
 </style>
 </head>
 
-<body class="flex justify-center items-start p-4">
+<body>
 
-<div class="w-full max-w-xl mt-10">
+<div class="weather-wrapper">
 
-<header class="text-center mb-8">
-    <h1 class="text-5xl font-bold mb-2">My Weather</h1>
-    <p class="text-blue-100 text-sm">Check real-time weather updates</p>
-</header>
-
-<div class="card mb-6">
-    <div class="flex flex-col sm:flex-row gap-3">
+    <!-- Search Box -->
+    <div class="mb-6 card flex gap-3">
         <input
-            type="text"
             id="cityInput"
-            placeholder="🌍 Enter city name"
-            class="w-full p-3 text-white outline-none focus:ring-2 focus:ring-blue-300"
+            type="text"
+            placeholder="Enter city name"
+            class="flex-1 p-3 border rounded-xl outline-none"
         >
         <button
             id="searchButton"
-            class="search-button px-6 py-3 rounded-xl shadow-lg"
-        >
+            class="px-4 py-3 bg-blue-500 text-white rounded-xl font-semibold">
             <span id="buttonText">Search</span>
         </button>
     </div>
-</div>
 
-<div id="weatherCard" class="card hidden">
+    <!-- Weather Card -->
+    <div id="weatherCard" class="card hidden text-center">
+        <h2 id="cityName" class="text-2xl font-bold mb-3"></h2>
+        <img id="weatherIcon" class="icon mx-auto mb-2">
+        <p id="description" class="capitalize text-gray-600 mb-4"></p>
 
-    <div class="flex flex-col items-center mb-6">
-        <h2 id="cityName" class="text-3xl font-bold text-blue-200"></h2>
-        <img id="weatherIcon" src="" class="weather-icon my-2">
-        <p id="description" class="text-lg capitalize text-blue-100"></p>
+        <p id="temperature" class="temperature"></p>
+        <p id="feelsLike" class="feels-like"></p>
+
+        <p class="greeting" id="greetingText"></p>
+        <p class="day" id="dayName"></p>
     </div>
 
-    <div class="grid grid-cols-2 gap-4 text-center">
+    <div id="messageBox" class="hidden mt-6 p-4 text-center rounded-xl font-semibold"></div>
 
-        <div class="stat-card">
-            <span class="text-sm text-blue-100">🌡 Temperature</span>
-            <p id="temperature" class="text-3xl font-semibold"></p>
-        </div>
-
-        <div class="stat-card">
-            <span class="text-sm text-blue-100">💧 Humidity</span>
-            <p id="humidity" class="text-3xl font-semibold"></p>
-        </div>
-
-        <div class="stat-card">
-            <span class="text-sm text-blue-100">🌏 Pressure</span>
-            <p id="pressure" class="text-3xl font-semibold"></p>
-        </div>
-
-        <div class="stat-card">
-            <span class="text-sm text-blue-100">🌬 Wind</span>
-            <p id="windSpeed" class="text-3xl font-semibold"></p>
-        </div>
-
-    </div>
 </div>
 
-<div id="messageBox" class="hidden p-4 rounded-xl mt-6 text-center font-medium"></div>
 
 <script>
-const API_KEY = '86d294ea212518ca58d38de83667f319';
-const BASE_URL = 'https://api.openweathermap.org/data/2.5/weather';
+const API_KEY = "86d294ea212518ca58d38de83667f319";
 
-const cityInput = document.getElementById('cityInput');
-const searchButton = document.getElementById('searchButton');
-const buttonText = document.getElementById('buttonText');
-const weatherCard = document.getElementById('weatherCard');
-const messageBox = document.getElementById('messageBox');
+const cityInput = document.getElementById("cityInput");
+const searchButton = document.getElementById("searchButton");
+const buttonText = document.getElementById("buttonText");
 
-const cityNameEl = document.getElementById('cityName');
-const temperatureEl = document.getElementById('temperature');
-const humidityEl = document.getElementById('humidity');
-const pressureEl = document.getElementById('pressure');
-const windSpeedEl = document.getElementById('windSpeed');
-const descriptionEl = document.getElementById('description');
-const weatherIconEl = document.getElementById('weatherIcon');
+const weatherCard = document.getElementById("weatherCard");
+const messageBox = document.getElementById("messageBox");
 
-const customIcons = {
-    'Clear': 'https://cdn-icons-png.flaticon.com/512/3222/3222801.png',
-    'Clouds': 'https://cdn-icons-png.flaticon.com/512/414/414825.png',
-    'Rain': 'https://cdn-icons-png.flaticon.com/512/1163/1163624.png',
-    'Thunderstorm': 'https://cdn-icons-png.flaticon.com/512/1146/1146860.png',
-    'Snow': 'https://cdn-icons-png.flaticon.com/512/642/642102.png',
-    'Drizzle': 'https://cdn-icons-png.flaticon.com/512/414/414974.png',
-    'Mist': 'https://cdn-icons-png.flaticon.com/512/4005/4005901.png'
+const cityName = document.getElementById("cityName");
+const weatherIcon = document.getElementById("weatherIcon");
+const description = document.getElementById("description");
+const temperature = document.getElementById("temperature");
+const feelsLike = document.getElementById("feelsLike");
+
+const greetingText = document.getElementById("greetingText");
+const dayName = document.getElementById("dayName");
+
+const ICONS = {
+    Clear: "https://cdn-icons-png.flaticon.com/512/3222/3222801.png",
+    Clouds: "https://i.pinimg.com/736x/18/da/08/18da08b639bc81121aae39bde04e7076.jpg",
+    Rain: "https://cdn-icons-png.on.comflaticon.com/512/1163/1163624.png"
 };
 
-function showMessage(message, isError=false) {
-    messageBox.textContent = message;
-    messageBox.className = `p-4 rounded-xl mt-6 font-medium text-center ${isError ? 'bg-red-500/60' : 'bg-blue-500/60'}`;
-    messageBox.classList.remove('hidden');
-    weatherCard.classList.add('hidden');
+function showMessage(msg, error=false) {
+    messageBox.textContent = msg;
+    messageBox.className =
+        "mt-6 p-4 text-center rounded-xl font-semibold " +
+        (error ? "bg-red-300" : "bg-blue-300");
+    messageBox.classList.remove("hidden");
+    weatherCard.classList.add("hidden");
 }
 
 function displayWeather(data) {
-    const iconKey = data.weather[0].main;
-    const iconUrl = customIcons[iconKey] || `https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png`;
+    cityName.textContent = `${data.name}, ${data.sys.country}`;
 
-    cityNameEl.textContent = `${data.name}, ${data.sys.country}`;
-    temperatureEl.textContent = `${Math.round(data.main.temp)}°C`;
-    humidityEl.textContent = `${data.main.humidity}%`;
-    pressureEl.textContent = `${data.main.pressure} hPa`;
-    windSpeedEl.textContent = `${data.wind.speed.toFixed(1)} m/s`;
-    descriptionEl.textContent = data.weather[0].description;
-    weatherIconEl.src = iconUrl;
+    const icon = ICONS[data.weather[0].main] ||
+                 `https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png`;
 
-    weatherCard.classList.remove('hidden');
-    messageBox.classList.add('hidden');
+    weatherIcon.src = icon;
+    description.textContent = data.weather[0].description;
+
+    temperature.textContent = `${Math.round(data.main.temp)}°`;
+    feelsLike.textContent = `Feels like ${Math.round(data.main.feels_like)}°`;
+
+    const hours = new Date().getHours();
+    greetingText.textContent = hours < 12 ? "Good morning," :
+                               hours < 18 ? "Good afternoon," :
+                                            "Good evening,";
+
+    dayName.textContent = new Date().toLocaleDateString("en-US", { weekday: "long" });
+
+    messageBox.classList.add("hidden");
+    weatherCard.classList.remove("hidden");
 }
 
-async function fetchWeather(){
+async function fetchWeather() {
     const city = cityInput.value.trim();
-
-    if(!city){
-        showMessage("Please type a city name.");
-        return;
-    }
+    if (!city) return showMessage("Please enter a city name.");
 
     buttonText.textContent = "Loading...";
     searchButton.disabled = true;
 
     try {
-        const response = await fetch(`${BASE_URL}?q=${city}&units=metric&appid=${API_KEY}`);
-        const data = await response.json();
+        const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&appid=${API_KEY}`;
+        const res = await fetch(url);
+        const data = await res.json();
 
-        if(response.ok){
+        if (res.ok) {
             displayWeather(data);
         } else {
             showMessage("City not found.", true);
         }
     } catch {
         showMessage("Network error.", true);
-    } finally {
-        buttonText.textContent = "Search";
-        searchButton.disabled = false;
     }
+
+    buttonText.textContent = "Search";
+    searchButton.disabled = false;
 }
 
-searchButton.addEventListener('click', fetchWeather);
-cityInput.addEventListener('keypress', (e) => {
-    if(e.key === "Enter") fetchWeather();
+searchButton.addEventListener("click", fetchWeather);
+cityInput.addEventListener("keypress", (e) => {
+    if (e.key === "Enter") fetchWeather();
 });
 </script>
 
